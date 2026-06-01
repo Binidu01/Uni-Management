@@ -1,0 +1,116 @@
+﻿@model IEnumerable<UniManage.Models.StudentPerformanceReport>
+
+@{
+    ViewData["Title"] = "Student Performance Report";
+    var courses = ViewBag.Courses as IEnumerable<UniManage.Models.Course>;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+    <div>
+        <h2 class="fw-bold">
+            <i class="bi bi-person-chart me-2" style="color: #667eea;"></i>Student Performance
+        </h2>
+        <p class="text-muted">Grade distribution and assignment results</p>
+    </div>
+    <div class="d-flex gap-2">
+        <form method="get" class="d-flex gap-2">
+            <select name="courseId" class="form-select" style="width: 200px;">
+                <option value="">All Courses</option>
+                @foreach (var course in courses)
+                {
+                    <option value="@course.CourseId" selected="@(ViewBag.SelectedCourse == course.CourseId)">
+                        @course.CourseCode - @course.Title
+                    </option>
+                }
+            </select>
+            <button type="submit" class="btn btn-primary">Filter</button>
+        </form>
+        <a href="javascript:window.print()" class="btn btn-danger">
+            <i class="bi bi-printer-fill me-2"></i>Print / Save as PDF
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-body text-center">
+                <h6 class="text-muted">Average Grade</h6>
+                <h2 class="fw-bold text-primary">@Model.Average(r => r.Percentage).ToString("F1")%</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-body text-center">
+                <h6 class="text-muted">Total Submissions</h6>
+                <h2 class="fw-bold text-success">@Model.Count()</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-body text-center">
+                <h6 class="text-muted">Pass Rate (>40%)</h6>
+                <h2 class="fw-bold text-info">@Model.Count(r => r.Percentage >= 40).ToString("F1")%</h2>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+                    <tr>
+                        <th>Student</th>
+                        <th>Course</th>
+                        <th>Assignment</th>
+                        <th>Points</th>
+                        <th>Percentage</th>
+                        <th>Grade</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var report in Model)
+                    {
+                        <tr>
+                            <td>
+                                <div>
+                                    <strong>@report.StudentName</strong>
+                                    <br>
+                                    <small class="text-muted">@report.StudentEmail</small>
+                                </div>
+                            </td>
+                            <td>@report.CourseCode</td>
+                            <td>@report.AssignmentTitle</td>
+                            <td>@report.PointsEarned / @report.MaxPoints</td>
+                            <td>
+                                <span class="fw-bold">@report.Percentage.ToString("F1")%</span>
+                            </td>
+                            <td>
+                                <span class="badge @(report.Grade == "A" ? "bg-success" :
+                                                                                                                                 report.Grade == "B" ? "bg-info" :
+                                                                                                                                 report.Grade == "C" ? "bg-warning" : "bg-danger")">
+                                    @report.Grade
+                                </span>
+                            </td>
+                            <td>
+                                @if (report.IsLate)
+                                {
+                                    <span class="badge bg-warning">Late</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-success">On Time</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

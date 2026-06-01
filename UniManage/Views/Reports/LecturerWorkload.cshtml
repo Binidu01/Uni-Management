@@ -1,0 +1,157 @@
+﻿@model IEnumerable<UniManage.Models.LecturerWorkloadReport>
+
+@{
+    ViewData["Title"] = "Lecturer Workload Report";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-bold">
+            <i class="bi bi-person-workspace me-2" style="color: #667eea;"></i>Lecturer Workload Analysis
+        </h2>
+        <p class="text-muted">Teaching load and grading responsibilities</p>
+    </div>
+    <a href="javascript:window.print()" class="btn btn-danger">
+        <i class="bi bi-printer-fill me-2"></i>Print / Save as PDF
+    </a>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info text-center py-5 shadow-sm border-0" style="border-radius: 20px;">
+        <i class="bi bi-info-circle-fill fs-1 d-block mb-3" style="color: #667eea;"></i>
+        <h4>No lecturers found</h4>
+        <p class="mb-0 text-muted">There are no lecturers in the system yet.</p>
+    </div>
+}
+else
+{
+    @foreach (var lecturer in Model)
+    {
+        <div class="card border-0 shadow-sm mb-4 hover-card transition">
+            <div class="card-header bg-transparent">
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                    <div>
+                        <h5 class="fw-bold mb-0">
+                            <i class="bi bi-person-circle me-2" style="color: #667eea;"></i>@lecturer.LecturerName
+                        </h5>
+                        <small class="text-muted">@lecturer.CourseCount courses | @lecturer.TotalStudents students</small>
+                    </div>
+                    <div class="text-end">
+                        @if (lecturer.PendingGrading > 0)
+                        {
+                            <span class="badge bg-warning me-2">@lecturer.PendingGrading pending</span>
+                        }
+                        <span class="badge bg-info">@lecturer.TotalAssignments assignments</span>
+                    </div>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="row mb-3 g-3">
+                    <div class="col-md-3">
+                        <div class="text-center p-3 bg-light rounded">
+                            <h6 class="text-muted mb-2">Courses</h6>
+                            <h4 class="fw-bold mb-0 text-primary">@lecturer.CourseCount</h4>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="text-center p-3 bg-light rounded">
+                            <h6 class="text-muted mb-2">Total Students</h6>
+                            <h4 class="fw-bold mb-0 text-success">@lecturer.TotalStudents</h4>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="text-center p-3 bg-light rounded">
+                            <h6 class="text-muted mb-2">Assignments</h6>
+                            <h4 class="fw-bold mb-0 text-info">@lecturer.TotalAssignments</h4>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="text-center p-3 bg-light rounded">
+                            <h6 class="text-muted mb-2">Pending Grading</h6>
+                            <h4 class="fw-bold mb-0 @(lecturer.PendingGrading > 0 ? "text-warning" : "text-success")">
+                                @lecturer.PendingGrading
+                            </h4>
+                        </div>
+                    </div>
+                </div>
+                
+                @if (lecturer.Courses.Any())
+                {
+                    <div class="table-responsive mt-3">
+                        <table class="table table-hover">
+                            <thead style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+                                <tr>
+                                    <th>Course</th>
+                                    <th>Students</th>
+                                    <th>Assignments</th>
+                                    <th>Pending Submissions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var course in lecturer.Courses)
+                                {
+                                    <tr>
+                                        <td>
+                                            <strong>@course.CourseCode</strong> - @course.CourseTitle
+                                        </td>
+                                        <td>@course.StudentCount</td>
+                                        <td>@course.AssignmentCount</td>
+                                        <td>
+                                            @if (course.PendingSubmissions > 0)
+                                            {
+                                                <span class="badge bg-warning">@course.PendingSubmissions pending</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge bg-success">All Graded</span>
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                else
+                {
+                    <div class="alert alert-light text-center py-3 mb-0">
+                        <i class="bi bi-info-circle me-2"></i>
+                        <span class="text-muted">No courses assigned to this lecturer.</span>
+                    </div>
+                }
+            </div>
+        </div>
+    }
+}
+
+<style>
+    .hover-card {
+        transition: all 0.3s cubic-bezier(.25, .8, .25, 1);
+        border-radius: 18px;
+        overflow: hidden;
+    }
+    
+        .hover-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1) !important;
+        }
+    
+    .table th {
+        font-weight: 600;
+        padding: 1rem;
+    }
+    
+    .table td {
+        padding: 1rem;
+        vertical-align: middle;
+    }
+    
+    .bg-light {
+        background-color: #f8f9fa !important;
+    }
+    
+    .rounded {
+        border-radius: 12px !important;
+    }
+</style>

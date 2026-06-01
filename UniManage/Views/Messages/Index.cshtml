@@ -1,0 +1,657 @@
+﻿@model List<UniManage.Models.Message>
+
+@{
+    ViewData["Title"] = "Messages";
+    var conversations = ViewBag.Conversations as List<UniManage.Controllers.ConversationInfo>;
+    var selectedUser = ViewBag.SelectedUser as UniManage.Models.ApplicationUser;
+    var selectedUserRole = ViewBag.SelectedUserRole as string;
+    var currentUserId = ViewBag.CurrentUserId as string;
+    var currentUserName = ViewBag.CurrentUserName as string;
+    var courses = ViewBag.Courses as IEnumerable<UniManage.Models.Course>;
+    var allUsers = ViewBag.AllUsers as List<UniManage.Controllers.UserRoleInfo>;
+    var unreadCount = ViewBag.UnreadCount;
+}
+
+<style>
+    /* WhatsApp-like Styles */
+    .chat-container {
+        display: flex;
+        height: calc(100vh - 200px);
+        min-height: 500px;
+        background: #fff;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 0 20px rgba(0,0,0,0.05);
+    }
+    
+    .conversations-sidebar {
+        width: 320px;
+        background: #f8f9fa;
+        border-right: 1px solid #e9ecef;
+        display: flex;
+        flex-direction: column;
+    }
+    
+    .conversations-header {
+        padding: 16px;
+        background: #fff;
+        border-bottom: 1px solid #e9ecef;
+    }
+    
+    .conversations-list {
+        flex: 1;
+        overflow-y: auto;
+    }
+    
+    .conversation-item {
+        display: flex;
+        align-items: center;
+        padding: 12px 16px;
+        cursor: pointer;
+        transition: all 0.2s;
+        border-bottom: 1px solid #e9ecef;
+    }
+    
+        .conversation-item:hover {
+            background: #e9ecef;
+        }
+    
+        .conversation-item.active {
+            background: linear-gradient(135deg, rgba(102,126,234,0.1) 0%, rgba(118,75,162,0.1) 100%);
+            border-left: 3px solid #667eea;
+        }
+    
+    .conversation-avatar {
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-weight: bold;
+        font-size: 18px;
+        margin-right: 12px;
+        flex-shrink: 0;
+    }
+    
+    .conversation-info {
+        flex: 1;
+        min-width: 0;
+    }
+    
+    .conversation-name {
+        font-weight: 600;
+        margin-bottom: 4px;
+        font-size: 15px;
+    }
+    
+    .conversation-preview {
+        font-size: 13px;
+        color: #6c757d;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    
+    .conversation-time {
+        font-size: 11px;
+        color: #adb5bd;
+        flex-shrink: 0;
+        margin-left: 8px;
+    }
+    
+    .unread-badge {
+        background: #667eea;
+        color: white;
+        border-radius: 12px;
+        padding: 2px 8px;
+        font-size: 11px;
+        font-weight: 600;
+        margin-left: 8px;
+    }
+    
+    .chat-main {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        background: #fff;
+    }
+    
+    .chat-header {
+        padding: 16px 20px;
+        background: #fff;
+        border-bottom: 1px solid #e9ecef;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+    
+    .chat-header-info {
+        display: flex;
+        align-items: center;
+    }
+    
+    .chat-avatar {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-weight: bold;
+        margin-right: 12px;
+    }
+    
+    .chat-name {
+        font-weight: 600;
+        font-size: 16px;
+    }
+    
+    .chat-role {
+        font-size: 12px;
+        color: #6c757d;
+    }
+    
+    .chat-messages {
+        flex: 1;
+        overflow-y: auto;
+        padding: 20px;
+        background: #f8f9fa;
+    }
+    
+    .message {
+        display: flex;
+        margin-bottom: 16px;
+    }
+    
+        .message.sent {
+            justify-content: flex-end;
+        }
+    
+    .message-bubble {
+        max-width: 70%;
+        padding: 10px 14px;
+        border-radius: 18px;
+        position: relative;
+    }
+    
+    .message.sent .message-bubble {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border-bottom-right-radius: 4px;
+    }
+    
+    .message.received .message-bubble {
+        background: white;
+        color: #333;
+        border: 1px solid #e9ecef;
+        border-bottom-left-radius: 4px;
+    }
+    
+    .message-text {
+        font-size: 14px;
+        word-wrap: break-word;
+    }
+    
+    .message-time {
+        font-size: 10px;
+        margin-top: 4px;
+        opacity: 0.7;
+        text-align: right;
+    }
+    
+    .message.sent .message-time {
+        color: rgba(255,255,255,0.8);
+    }
+    
+    .message.received .message-time {
+        color: #adb5bd;
+    }
+    
+    .chat-input-area {
+        padding: 16px 20px;
+        background: #fff;
+        border-top: 1px solid #e9ecef;
+    }
+    
+    .chat-input-group {
+        display: flex;
+        gap: 12px;
+        align-items: flex-end;
+    }
+    
+    .chat-input {
+        flex: 1;
+        border: 1px solid #e9ecef;
+        border-radius: 24px;
+        padding: 12px 16px;
+        resize: none;
+        font-family: inherit;
+        font-size: 14px;
+    }
+    
+        .chat-input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+    
+    .send-btn {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border: none;
+        border-radius: 50%;
+        width: 44px;
+        height: 44px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: transform 0.2s;
+    }
+    
+        .send-btn:hover {
+            transform: scale(1.05);
+        }
+    
+    .empty-chat {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        height: 100%;
+        color: #adb5bd;
+        text-align: center;
+    }
+    
+        .empty-chat i {
+            font-size: 64px;
+            margin-bottom: 16px;
+        }
+    
+    .course-tag {
+        font-size: 11px;
+        background: #e9ecef;
+        padding: 2px 8px;
+        border-radius: 12px;
+        margin-left: 8px;
+    }
+    
+    .new-chat-btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        width: 100%;
+        padding: 10px;
+        margin-bottom: 12px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: transform 0.2s;
+    }
+    
+        .new-chat-btn:hover {
+            transform: scale(1.02);
+        }
+    
+    .user-list {
+        max-height: 300px;
+        overflow-y: auto;
+        border-top: 1px solid #e9ecef;
+    }
+    
+    .user-item {
+        display: flex;
+        align-items: center;
+        padding: 10px 16px;
+        cursor: pointer;
+        transition: background 0.2s;
+    }
+    
+        .user-item:hover {
+            background: #e9ecef;
+        }
+</style>
+
+<div class="chat-container">
+    <!-- Conversations Sidebar -->
+    <div class="conversations-sidebar">
+        <div class="conversations-header">
+            <h5 class="fw-bold mb-0">
+                <i class="bi bi-chat-dots-fill me-2" style="color: #667eea;"></i>Chats
+                @if (unreadCount > 0)
+                {
+                    <span class="badge bg-danger ms-2">@unreadCount</span>
+                }
+            </h5>
+        </div>
+        
+        <!-- New Chat Button -->
+        <div class="px-3 py-2">
+            <button class="new-chat-btn" onclick="toggleUserList()">
+                <i class="bi bi-plus-circle-fill"></i> New Chat
+            </button>
+        </div>
+        
+        <!-- User List for New Chat -->
+        <div id="userList" style="display: none;">
+            <div class="px-3 py-2 bg-light">
+                <input type="text" id="searchUser" class="form-control form-control-sm" placeholder="Search users..." onkeyup="filterUsers()">
+            </div>
+            <div class="user-list" id="usersContainer">
+                @if (allUsers != null && allUsers.Any())
+                {
+                    @foreach (var userInfo in allUsers)
+                    {
+                        if (userInfo.User.Id != currentUserId)
+                        {
+                            <div class="user-item" onclick="selectConversation('@userInfo.User.Id')">
+                                <div class="conversation-avatar" style="width: 36px; height: 36px; font-size: 14px;">
+                                    @(userInfo.User.FullName?.Substring(0, 1).ToUpper() ?? "U")
+                                </div>
+                                <div class="ms-2">
+                                    <div class="fw-semibold">@userInfo.User.FullName</div>
+                                    <small class="text-muted">
+                                        @if (userInfo.Role == "Student")
+                                        {
+                                            <span>Student</span>
+                                        }
+                                        else if (userInfo.Role == "Lecturer")
+                                        {
+                                            <span>Lecturer</span>
+                                        }
+                                        else if (userInfo.Role == "Admin")
+                                        {
+                                            <span>Administrator</span>
+                                        }
+                                        else
+                                        {
+                                            <span>User</span>
+                                        }
+                                    </small>
+                                </div>
+                            </div>
+                        }
+                    }
+                }
+                else
+                {
+                    <div class="text-center py-3 text-muted">
+                        <small>No other users found</small>
+                    </div>
+                }
+            </div>
+        </div>
+        
+        <div class="conversations-list">
+            @if (conversations != null && conversations.Any())
+            {
+                @foreach (var conv in conversations)
+                {
+                    var isActive = selectedUser != null && selectedUser.Id == conv.User.Id;
+                    <div class="conversation-item @(isActive ? "active" : "")" onclick="selectConversation('@conv.User.Id')">
+                        <div class="conversation-avatar">
+                            @(conv.User.FullName?.Substring(0, 1).ToUpper() ?? "U")
+                        </div>
+                        <div class="conversation-info">
+                            <div class="conversation-name">@conv.User.FullName</div>
+                            <div class="conversation-preview">@(conv.LastMessage.Body?.Length > 40 ? conv.LastMessage.Body.Substring(0, 40) + "..." : conv.LastMessage.Body)</div>
+                        </div>
+                        <div class="conversation-time">@conv.LastMessage.SentDate.ToString("HH:mm")</div>
+                        @if (!conv.LastMessage.IsRead && conv.LastMessage.ReceiverId == currentUserId)
+                        {
+                            <div class="unread-badge">New</div>
+                        }
+                    </div>
+                }
+            }
+            else
+            {
+                <div class="text-center py-5 text-muted">
+                    <i class="bi bi-chat-dots fs-1 d-block mb-2"></i>
+                    <small>No conversations yet</small>
+                    <p class="small mt-2">Click "New Chat" to start a conversation</p>
+                </div>
+            }
+        </div>
+    </div>
+
+    <!-- Chat Area -->
+    <div class="chat-main">
+        @if (selectedUser != null)
+        {
+            <div class="chat-header">
+                <div class="chat-header-info">
+                    <div class="chat-avatar">
+                        @(selectedUser.FullName?.Substring(0, 1).ToUpper() ?? "U")
+                    </div>
+                    <div>
+                        <div class="chat-name">@selectedUser.FullName</div>
+                        <div class="chat-role">
+                            @if (selectedUserRole == "Student")
+                            {
+                                <span>Student</span>
+                            }
+                            else if (selectedUserRole == "Lecturer")
+                            {
+                                <span>Lecturer</span>
+                            }
+                            else if (selectedUserRole == "Admin")
+                            {
+                                <span>Administrator</span>
+                            }
+                            else
+                            {
+                                <span>User</span>
+                            }
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <button class="btn btn-sm btn-outline-danger" onclick="deleteConversation('@selectedUser.Id')">
+                        <i class="bi bi-trash"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="chat-messages" id="chatMessages">
+                @if (Model != null && Model.Any())
+                {
+                    @foreach (var message in Model)
+                    {
+                        var isSent = message.SenderId == currentUserId;
+                        <div class="message @(isSent ? "sent" : "received")">
+                            <div class="message-bubble">
+                                <div class="message-text">@message.Body</div>
+                                <div class="message-time">
+                                    @message.SentDate.ToString("HH:mm")
+                                    @if (isSent && message.IsRead)
+                                    {
+                                        <i class="bi bi-check-all ms-1"></i>
+                                    }
+                                    else if (isSent)
+                                    {
+                                        <i class="bi bi-check ms-1"></i>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    }
+                }
+                else
+                {
+                    <div class="empty-chat">
+                        <i class="bi bi-chat-dots-fill"></i>
+                        <p>No messages yet. Send your first message!</p>
+                    </div>
+                }
+            </div>
+
+            <div class="chat-input-area">
+                <div class="chat-input-group">
+                    <textarea class="chat-input" id="messageInput" rows="1" placeholder="Type a message..." onkeypress="handleKeyPress(event)"></textarea>
+                    <button class="send-btn" onclick="sendMessage()">
+                        <i class="bi bi-send-fill"></i>
+                    </button>
+                </div>
+                <small class="text-muted mt-1 d-block">
+                    <select id="courseSelect" class="form-select form-select-sm d-inline-block w-auto" style="font-size: 12px;">
+                        <option value="">No course context</option>
+                        @foreach (var course in courses)
+                        {
+                            <option value="@course.CourseId">@course.CourseCode - @course.Title</option>
+                        }
+                    </select>
+                    <span class="ms-2">(optional - link to course)</span>
+                </small>
+            </div>
+        }
+        else
+        {
+            <div class="empty-chat">
+                <i class="bi bi-chat-dots-fill"></i>
+                <h5>Welcome to Messages</h5>
+                <p>Select a conversation or click "New Chat" to start messaging</p>
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Scroll to bottom of chat
+        function scrollToBottom() {
+            const chatMessages = document.getElementById('chatMessages');
+            if (chatMessages) {
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }
+        }
+        
+        // Select conversation
+        function selectConversation(userId) {
+            window.location.href = '/Messages/Index?conversationWith=' + userId;
+        }
+        
+        // Toggle user list
+        function toggleUserList() {
+            const userList = document.getElementById('userList');
+            if (userList.style.display === 'none') {
+                userList.style.display = 'block';
+            } else {
+                userList.style.display = 'none';
+            }
+        }
+        
+        // Filter users
+        function filterUsers() {
+            const searchTerm = document.getElementById('searchUser').value.toLowerCase();
+            const users = document.querySelectorAll('.user-item');
+            users.forEach(user => {
+                const name = user.querySelector('.fw-semibold')?.innerText?.toLowerCase() || '';
+                if (name.includes(searchTerm)) {
+                    user.style.display = 'flex';
+                } else {
+                    user.style.display = 'none';
+                }
+            });
+        }
+        
+        // Send message
+        async function sendMessage() {
+            const messageInput = document.getElementById('messageInput');
+            const message = messageInput.value.trim();
+            const receiverId = '@(selectedUser?.Id ?? "")';
+            const courseSelect = document.getElementById('courseSelect');
+            const courseId = courseSelect?.value;
+            
+            if (!message) return;
+            if (!receiverId) {
+                alert('Please select a user to message');
+                return;
+            }
+            
+            const subject = 'Direct Message';
+            
+            try {
+                const token = document.querySelector('input[name="__RequestVerificationToken"]')?.value;
+                const response = await fetch('/Messages/Send', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                        'RequestVerificationToken': token || ''
+                    },
+                    body: new URLSearchParams({
+                        receiverId: receiverId,
+                        subject: subject,
+                        body: message,
+                        courseId: courseId || ''
+                    })
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    messageInput.value = '';
+                    location.reload();
+                } else {
+                    alert('Failed to send message: ' + result.message);
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Failed to send message');
+            }
+        }
+        
+        // Handle Enter key
+        function handleKeyPress(event) {
+            if (event.key === 'Enter' && !event.shiftKey) {
+                event.preventDefault();
+                sendMessage();
+            }
+        }
+        
+        // Delete conversation
+        async function deleteConversation(userId) {
+            if (confirm('Are you sure you want to delete this conversation?')) {
+                const messages = @Html.Raw(Json.Serialize(Model?.Select(m => m.MessageId).ToList() ?? new List<int>()));
+                
+                const token = document.querySelector('input[name="__RequestVerificationToken"]')?.value;
+                for (const msgId of messages) {
+                    await fetch('/Messages/Delete', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/x-www-form-urlencoded',
+                            'RequestVerificationToken': token || ''
+                        },
+                        body: new URLSearchParams({ id: msgId })
+                    });
+                }
+                
+                location.reload();
+            }
+        }
+        
+        // Scroll to bottom on load
+        document.addEventListener('DOMContentLoaded', function() {
+            scrollToBottom();
+            
+            const textarea = document.getElementById('messageInput');
+            if (textarea) {
+                textarea.addEventListener('input', function() {
+                    this.style.height = 'auto';
+                    this.style.height = Math.min(this.scrollHeight, 100) + 'px';
+                });
+            }
+        });
+    </script>
+}
+
+@{
+    await Html.RenderPartialAsync("_ValidationScriptsPartial");
+}

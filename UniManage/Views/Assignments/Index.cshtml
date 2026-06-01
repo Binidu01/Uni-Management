@@ -1,0 +1,142 @@
+﻿@model IEnumerable<UniManage.Models.Assignment>
+
+@{
+    ViewData["Title"] = "Assignments";
+    var course = ViewBag.Course as UniManage.Models.Course;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-bold">
+            <i class="bi bi-file-text-fill me-2" style="color: #667eea;"></i>Assignments
+        </h2>
+        <p class="text-muted">@course?.CourseCode - @course?.Title</p>
+    </div>
+    <a asp-action="Create" asp-route-courseId="@course?.CourseId" class="btn shadow-sm" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border-radius: 10px;">
+        <i class="bi bi-plus-circle-fill me-2"></i>Create Assignment
+    </a>
+</div>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show border-0 shadow-sm" role="alert" style="border-radius: 12px;">
+        <i class="bi bi-check-circle-fill me-2"></i>@TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info text-center py-5 shadow-sm border-0" style="border-radius: 20px;">
+        <i class="bi bi-info-circle-fill fs-1 d-block mb-3" style="color: #667eea;"></i>
+        <h4>No assignments created yet</h4>
+        <p class="mb-0 text-muted">Click "Create Assignment" to add assignments for this course.</p>
+    </div>
+}
+else
+{
+    <div class="row g-4">
+        @foreach (var assignment in Model)
+        {
+            <div class="col-md-6">
+                <div class="card h-100 border-0 shadow-sm hover-card transition">
+                    <div class="card-header bg-transparent border-0 pt-4 pb-0">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <h5 class="card-title fw-bold mb-0 text-dark">@assignment.Title</h5>
+                            <span class="badge rounded-pill @(assignment.Deadline < DateTime.Now ? "bg-danger" : "bg-success")">
+                                @(assignment.Deadline < DateTime.Now ? "Past Due" : "Active")
+                            </span>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <p class="card-text text-muted small mb-3">
+                            @(assignment.Description?.Length > 150 ? assignment.Description.Substring(0, 150) + "..." : assignment.Description ?? "No description provided.")
+                        </p>
+                        <div class="assignment-info mb-3">
+                            <div class="d-flex align-items-center mb-2">
+                                <i class="bi bi-calendar-event me-2" style="color: #667eea;"></i>
+                                <small class="text-secondary">Deadline: <strong>@assignment.Deadline.ToString("MMM dd, yyyy HH:mm")</strong></small>
+                            </div>
+                            <div class="d-flex align-items-center mb-2">
+                                <i class="bi bi-trophy-fill me-2" style="color: #ffc107;"></i>
+                                <small class="text-secondary">Max Points: <strong>@assignment.MaxPoints</strong></small>
+                            </div>
+
+                            @* UPDATED: Binary File Check *@
+                            @if (assignment.FileData != null)
+                            {
+                                <div class="d-flex align-items-center mb-2">
+                                    @if (assignment.ContentType != null && assignment.ContentType.Contains("image"))
+                                    {
+                                        <i class="bi bi-file-earmark-image-fill me-2 text-primary"></i>
+                                    }
+                                    else
+                                    {
+                                        <i class="bi bi-file-earmark-arrow-down-fill me-2 text-danger"></i>
+                                    }
+                                    <a asp-action="DownloadFile" asp-route-id="@assignment.AssignmentId" class="text-decoration-none fw-bold small">
+                                        Download: @assignment.FileName
+                                    </a>
+                                </div>
+                            }
+
+                            @if (!string.IsNullOrEmpty(assignment.MaterialUrl))
+                            {
+                                <div class="d-flex align-items-center">
+                                    <i class="bi bi-link-45deg me-2" style="color: #667eea;"></i>
+                                    <small><a href="@assignment.MaterialUrl" target="_blank" class="text-decoration-none">External Resources</a></small>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                    <div class="card-footer bg-transparent border-0 pb-4">
+                        <div class="d-flex gap-2">
+                            <a asp-action="Edit" asp-route-id="@assignment.AssignmentId" class="btn btn-outline-primary flex-grow-1 shadow-sm" style="border-radius: 10px;">
+                                <i class="bi bi-pencil-square me-1"></i>Edit
+                            </a>
+                            <a asp-action="Delete" asp-route-id="@assignment.AssignmentId" class="btn btn-outline-danger flex-grow-1 shadow-sm" style="border-radius: 10px;">
+                                <i class="bi bi-trash3-fill me-1"></i>Delete
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+
+<style>
+    .hover-card {
+        transition: all 0.3s cubic-bezier(.25,.8,.25,1);
+        border-radius: 18px;
+        background-color: #ffffff;
+    }
+    
+        .hover-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1) !important;
+        }
+    
+    .assignment-info {
+        background: #f1f3f9;
+        padding: 1rem;
+        border-radius: 12px;
+    }
+    
+    .btn-outline-primary {
+        border-color: #667eea;
+        color: #667eea;
+        font-weight: 500;
+    }
+    
+        .btn-outline-primary:hover {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-color: transparent;
+            color: white;
+        }
+
+    .badge {
+        font-weight: 500;
+        padding: 0.5em 0.8em;
+    }
+</style>

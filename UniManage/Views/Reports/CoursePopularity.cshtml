@@ -1,0 +1,234 @@
+﻿@model IEnumerable<UniManage.Models.CoursePopularityReport>
+
+@{
+    ViewData["Title"] = "Course Popularity Report";
+    var mostPopularCourse = Model.FirstOrDefault();
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-bold">
+            <i class="bi bi-bar-chart-fill me-2" style="color: #667eea;"></i>Course Popularity
+        </h2>
+        <p class="text-muted">Enrollment statistics for all courses</p>
+    </div>
+    <a href="javascript:window.print()" class="btn btn-danger">
+        <i class="bi bi-printer-fill me-2"></i>Print / Save as PDF
+    </a>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info text-center py-5 shadow-sm border-0" style="border-radius: 20px;">
+        <i class="bi bi-info-circle-fill fs-1 d-block mb-3" style="color: #667eea;"></i>
+        <h4>No courses available</h4>
+        <p class="mb-0 text-muted">There are no courses in the system yet.</p>
+        <a asp-controller="Courses" asp-action="Create" class="btn btn-primary mt-3">
+            <i class="bi bi-plus-circle-fill me-2"></i>Create New Course
+        </a>
+    </div>
+}
+else
+{
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card border-0 shadow-sm hover-card">
+                <div class="card-body">
+                    <canvas id="popularityChart" height="300"></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm hover-card">
+                <div class="card-header bg-transparent border-0 pt-3">
+                    <h5 class="fw-bold mb-0">
+                        <i class="bi bi-pie-chart-fill me-2" style="color: #667eea;"></i>Summary
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-4 p-3 bg-light rounded">
+                        <small class="text-muted d-block mb-2">🏆 Most Popular Course</small>
+                        @if (mostPopularCourse != null)
+                        {
+                            <h6 class="fw-bold mb-1">@mostPopularCourse.CourseTitle</h6>
+                            <span class="badge bg-success">@mostPopularCourse.EnrollmentCount students enrolled</span>
+                        }
+                        else
+                        {
+                            <h6 class="fw-bold text-muted mb-0">No courses available</h6>
+                        }
+                    </div>
+                    <div class="p-3 bg-light rounded">
+                        <small class="text-muted d-block mb-2">📊 Average Fill Rate</small>
+                        <h3 class="fw-bold mb-0" style="color: #667eea;">
+                            @(Model.Any() ? Model.Average(c => c.PercentageFull).ToString("F1") + "%" : "N/A")
+                        </h3>
+                        <small class="text-muted">of total capacity across all courses</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="mt-4">
+        <div class="card border-0 shadow-sm hover-card">
+            <div class="card-header bg-transparent border-0 pt-3">
+                <h5 class="fw-bold mb-0">
+                    <i class="bi bi-table me-2" style="color: #667eea;"></i>Course Details
+                </h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+                            <tr>
+                                <th class="ps-3">Course Code</th>
+                                <th>Course Title</th>
+                                <th>Lecturer</th>
+                                <th class="text-center">Enrolled</th>
+                                <th class="text-center">Capacity</th>
+                                <th>Fill Rate</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var course in Model)
+                            {
+                                var fillRateColor = course.PercentageFull >= 80 ? "text-danger" : course.PercentageFull >= 50 ? "text-warning" : "text-success";
+                                <tr>
+                                    <td class="ps-3"><strong>@course.CourseCode</strong></td>
+                                    <td>@course.CourseTitle</td>
+                                    <td>@course.LecturerName</td>
+                                    <td class="text-center"><span class="badge bg-primary">@course.EnrollmentCount</span></td>
+                                    <td class="text-center"><span class="badge bg-secondary">@course.Capacity</span></td>
+                                    <td>
+                                        <div class="d-flex align-items-center gap-2">
+                                            <div class="progress flex-grow-1" style="height: 8px; width: 120px;">
+                                                <div class="progress-bar" role="progressbar"
+                                                     style="width: @course.PercentageFull%; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);"
+                                                     aria-valuenow="@course.PercentageFull" aria-valuemin="0" aria-valuemax="100"></div>
+                                            </div>
+                                            <span class="small fw-semibold @fillRateColor">@course.PercentageFull.ToString("F1")%</span>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+<style>
+    .hover-card {
+        transition: all 0.3s cubic-bezier(.25, .8, .25, 1);
+        border-radius: 18px;
+        overflow: hidden;
+    }
+    
+        .hover-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1) !important;
+        }
+    
+    .table th {
+        font-weight: 600;
+        padding: 1rem;
+    }
+    
+    .table td {
+        padding: 1rem;
+        vertical-align: middle;
+    }
+    
+    .table tbody tr:hover {
+        background-color: #f8f9fa;
+    }
+    
+    .bg-light {
+        background-color: #f8f9fa !important;
+    }
+    
+    .rounded {
+        border-radius: 12px !important;
+    }
+    
+    .progress {
+        background-color: #e9ecef;
+        border-radius: 10px;
+    }
+    
+    .badge {
+        font-weight: 500;
+        padding: 0.5em 0.8em;
+    }
+</style>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        const ctx = document.getElementById('popularityChart').getContext('2d');
+        const data = @Html.Raw(Json.Serialize(Model));
+        
+        if (data && data.length > 0) {
+        new Chart(ctx, {
+        type: 'bar',
+        data: {
+        labels: data.map(c => c.courseCode),
+        datasets: [{
+        label: 'Enrolled Students',
+        data: data.map(c => c.enrollmentCount),
+        backgroundColor: 'rgba(102, 126, 234, 0.8)',
+        borderColor: '#667eea',
+        borderWidth: 1,
+        borderRadius: 6
+        }]
+        },
+        options: {
+        responsive: true,
+        maintainAspectRatio: true,
+        plugins: {
+        legend: {
+        position: 'top',
+        },
+        tooltip: {
+        callbacks: {
+        label: function(context) {
+        return `Enrolled: ${context.raw} students`;
+        }
+        }
+        }
+        },
+        scales: {
+        y: {
+        beginAtZero: true,
+        title: {
+        display: true,
+        text: 'Number of Students',
+        font: {
+        weight: 'bold'
+        }
+        },
+        grid: {
+        color: '#e9ecef'
+        }
+        },
+        x: {
+        title: {
+        display: true,
+        text: 'Courses',
+        font: {
+        weight: 'bold'
+        }
+        },
+        grid: {
+        display: false
+        }
+        }
+        }
+        }
+        });
+        }
+    </script>
+}

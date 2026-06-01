@@ -1,0 +1,156 @@
+﻿@model UniManage.Models.GradingViewModel
+
+@{
+    ViewData["Title"] = "Grade Submission";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card border-0 shadow-sm hover-card transition" style="border-radius: 20px;">
+            <div class="card-header text-white text-center" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 20px 20px 0 0;">
+                <h3 class="mb-0 fw-bold">
+                    <i class="bi bi-pencil-square me-2"></i>Grade Submission
+                </h3>
+                <p class="text-white-50 mb-0 mt-2">@Model.AssignmentTitle</p>
+            </div>
+            <div class="card-body p-4">
+                <!-- Student Info -->
+                <div class="student-info mb-4 p-3 rounded" style="background: #f1f3f9;">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="small text-muted">Student</div>
+                            <div class="fw-semibold">@Model.StudentName</div>
+                            <div class="small text-muted">@Model.StudentEmail</div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="small text-muted">Submitted Date</div>
+                            <div class="fw-semibold">@Model.SubmissionDate.ToString("dd/MM/yyyy HH:mm")</div>
+                            @if (Model.IsLate)
+                            {
+                                <span class="badge bg-danger mt-1">Late Submission</span>
+                            }
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Submission File -->
+                @if (Model.FileData != null)
+                {
+                    <div class="file-info mb-4 p-3 rounded" style="background: #e8f0fe;">
+                        <div class="d-flex align-items-center justify-content-between">
+                            <div>
+                                <i class="bi bi-file-earmark-text-fill fs-3 me-3" style="color: #667eea;"></i>
+                                <span class="fw-semibold">@Model.FileName</span>
+                                <br>
+                                <small class="text-muted">@(Model.FileData.Length / 1024) KB</small>
+                            </div>
+                            <a asp-action="DownloadSubmission" asp-route-id="@Model.SubmissionId" class="btn btn-primary">
+                                <i class="bi bi-download me-2"></i>Download
+                            </a>
+                        </div>
+                    </div>
+                }
+
+                <!-- Student Comments -->
+                @if (!string.IsNullOrEmpty(Model.Comments))
+                {
+                    <div class="comments mb-4 p-3 rounded" style="background: #f8f9fa;">
+                        <h6 class="fw-bold mb-2">
+                            <i class="bi bi-chat-text-fill me-2" style="color: #667eea;"></i>Student's Comments
+                        </h6>
+                        <p class="mb-0">@Model.Comments</p>
+                    </div>
+                }
+
+                <!-- Grading Form -->
+                <form asp-action="Grade" method="post">
+                    <input type="hidden" asp-for="SubmissionId" />
+                    <input type="hidden" asp-for="AssignmentId" />
+                    <input type="hidden" asp-for="AssignmentTitle" />
+                    <input type="hidden" asp-for="StudentName" />
+                    <input type="hidden" asp-for="StudentEmail" />
+                    <input type="hidden" asp-for="SubmissionDate" />
+                    <input type="hidden" asp-for="IsLate" />
+                    <input type="hidden" asp-for="FileName" />
+                    <input type="hidden" asp-for="Comments" />
+                    <input type="hidden" asp-for="MaxPoints" />
+
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label asp-for="PointsEarned" class="form-label fw-semibold">
+                                    <i class="bi bi-trophy-fill me-1" style="color: #ffc107;"></i> Points Earned
+                                </label>
+                                <div class="input-group">
+                                    <input asp-for="PointsEarned" class="form-control" type="number" min="0" max="@Model.MaxPoints" />
+                                    <span class="input-group-text">/ @Model.MaxPoints</span>
+                                </div>
+                                <span asp-validation-for="PointsEarned" class="text-danger small"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group mb-4">
+                        <label asp-for="Feedback" class="form-label fw-semibold">
+                            <i class="bi bi-chat-dots-fill me-1" style="color: #667eea;"></i> Feedback
+                        </label>
+                        <textarea asp-for="Feedback" class="form-control" rows="5"
+                                  placeholder="Provide detailed feedback to the student..."></textarea>
+                        <span asp-validation-for="Feedback" class="text-danger small"></span>
+                        <small class="text-muted">Provide constructive feedback to help the student improve.</small>
+                    </div>
+
+                    <div class="alert alert-info small">
+                        <i class="bi bi-info-circle-fill me-2"></i>
+                        <strong>Grading Guidelines:</strong>
+                        <ul class="mb-0 mt-2">
+                            <li>Maximum points: @Model.MaxPoints</li>
+                            <li>Be fair and consistent in grading</li>
+                            <li>Provide actionable feedback</li>
+                            <li>@(Model.IsLate ? "This submission was late. Consider applying late penalty if applicable." : "This submission was on time.")</li>
+                        </ul>
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-lg py-3" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none; border-radius: 12px;">
+                            <i class="bi bi-check-circle me-2"></i>Save Grade & Feedback
+                        </button>
+                        <a asp-action="Submissions" asp-route-assignmentId="@Model.AssignmentId" class="btn btn-outline-secondary py-2">
+                            <i class="bi bi-arrow-left me-2"></i>Back to Submissions
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .hover-card {
+        transition: all 0.3s cubic-bezier(.25,.8,.25,1);
+    }
+    
+        .hover-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1) !important;
+        }
+    
+    .form-control:focus {
+        border-color: #667eea;
+        box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+    }
+    
+    .btn-outline-secondary:hover {
+        background: #6c757d;
+        border-color: #6c757d;
+        color: white;
+    }
+</style>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

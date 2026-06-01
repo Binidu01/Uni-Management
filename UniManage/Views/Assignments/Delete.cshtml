@@ -1,0 +1,97 @@
+﻿@model UniManage.Models.Assignment
+
+@{
+    ViewData["Title"] = "Delete Assignment";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card border-0 shadow-sm hover-shadow transition" style="border-radius: 15px;">
+            <div class="card-header text-white text-center" style="background: linear-gradient(135deg, #dc3545 0%, #c82333 100%); border-radius: 15px 15px 0 0;">
+                <h3 class="mb-0 fw-bold">
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i>Delete Assignment
+                </h3>
+                <p class="text-white-50 mb-0 mt-2">Are you sure you want to permanently delete this?</p>
+            </div>
+            <div class="card-body p-4">
+                <div class="alert alert-warning border-0 shadow-sm" style="border-radius: 10px;">
+                    <i class="bi bi-exclamation-circle-fill me-2"></i>
+                    <strong>Warning!</strong> This will delete the assignment and its <strong>stored file</strong>. This action cannot be undone.
+                </div>
+
+                <div class="assignment-info mb-4">
+                    <div class="row">
+                        <div class="col-md-12 mb-3 border-bottom pb-2">
+                            <label class="text-muted small text-uppercase fw-bold mb-1">Assignment Title</label>
+                            <p class="fw-bold mb-0 fs-5 text-dark">@Model.Title</p>
+                        </div>
+                        
+                        @* File Information Section *@
+                        @if (Model.FileData != null)
+                        {
+                            <div class="col-md-12 mb-3">
+                                <label class="text-muted small text-uppercase fw-bold mb-1">Attached File</label>
+                                <div class="d-flex align-items-center p-2 bg-white rounded border">
+                                    <i class="bi bi-file-earmark-binary me-2 text-danger"></i>
+                                    <span class="small">@Model.FileName</span>
+                                </div>
+                            </div>
+                        }
+
+                        <div class="col-md-6 mb-3">
+                            <label class="text-muted small text-uppercase fw-bold mb-1">Course</label>
+                            <p class="fw-semibold mb-0">@Model.Course?.CourseCode</p>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="text-muted small text-uppercase fw-bold mb-1">Max Points</label>
+                            <p class="fw-semibold mb-0">@Model.MaxPoints</p>
+                        </div>
+                        <div class="col-md-12 mb-3">
+                            <label class="text-muted small text-uppercase fw-bold mb-1">Deadline</label>
+                            <p class="fw-semibold mb-0">@Model.Deadline.ToString("MMM dd, yyyy HH:mm")</p>
+                        </div>
+                    </div>
+                </div>
+
+                @* The Form points to the 'Delete' action in AssignmentsController *@
+                <form asp-action="Delete" method="post">
+                    @* Hidden fields are vital for the POST request *@
+                    <input type="hidden" asp-for="AssignmentId" />
+                    <input type="hidden" asp-for="CourseId" />
+
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-danger btn-lg shadow-sm" style="border-radius: 10px; font-weight: 600;">
+                            <i class="bi bi-trash3-fill me-2"></i>Permanently Delete
+                        </button>
+                        <a asp-action="Index" asp-route-courseId="@Model.CourseId" class="btn btn-outline-secondary" style="border-radius: 10px;">
+                            <i class="bi bi-arrow-left me-2"></i>Cancel and Keep
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .hover-shadow { transition: all 0.3s ease; }
+    .hover-shadow:hover { transform: translateY(-5px); box-shadow: 0 12px 30px rgba(0,0,0,0.1) !important; }
+    
+    .assignment-info {
+        background: #f8f9fa;
+        border-radius: 12px;
+        padding: 1.5rem;
+        border: 1px solid #eee;
+    }
+    
+    .btn-danger {
+        background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+        border: none;
+        transition: all 0.2s;
+    }
+    
+    .btn-danger:hover {
+        opacity: 0.9;
+        transform: scale(1.02);
+    }
+</style>

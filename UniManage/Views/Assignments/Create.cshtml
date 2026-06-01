@@ -1,0 +1,130 @@
+﻿@model UniManage.Models.Assignment
+
+@{
+    ViewData["Title"] = "Create Assignment";
+    var course = ViewBag.Course as UniManage.Models.Course;
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card border-0 shadow-sm hover-shadow transition" style="border-radius: 15px;">
+            <div class="card-header text-white text-center" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 15px 15px 0 0;">
+                <h3 class="mb-0 fw-bold">
+                    <i class="bi bi-file-text-fill me-2"></i>Create Assignment
+                </h3>
+                <p class="text-white-50 mb-0 mt-2">@course?.CourseCode - @course?.Title</p>
+            </div>
+            <div class="card-body p-4">
+                <form asp-action="Create" asp-route-courseId="@course?.CourseId" method="post" enctype="multipart/form-data">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" asp-for="CourseId" />
+
+                    <div class="form-group mb-3">
+                        <label asp-for="Title" class="form-label fw-semibold">
+                            <i class="bi bi-heading me-1" style="color: #667eea;"></i> Assignment Title
+                        </label>
+                        <input asp-for="Title" class="form-control" placeholder="Enter assignment title" />
+                        <span asp-validation-for="Title" class="text-danger small"></span>
+                    </div>
+
+                    <div class="form-group mb-3">
+                        <label asp-for="Description" class="form-label fw-semibold">
+                            <i class="bi bi-file-text-fill me-1" style="color: #667eea;"></i> Description
+                        </label>
+                        <textarea asp-for="Description" class="form-control" rows="4" placeholder="Enter assignment description, instructions, requirements..."></textarea>
+                        <span asp-validation-for="Description" class="text-danger small"></span>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label asp-for="Deadline" class="form-label fw-semibold">
+                                    <i class="bi bi-calendar-event me-1" style="color: #667eea;"></i> Deadline
+                                </label>
+                                <input asp-for="Deadline" class="form-control" type="date" />
+                                <span asp-validation-for="Deadline" class="text-danger small"></span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label asp-for="MaxPoints" class="form-label fw-semibold">
+                                    <i class="bi bi-trophy-fill me-1" style="color: #ffc107;"></i> Maximum Points
+                                </label>
+                                <input asp-for="MaxPoints" class="form-control" type="number" min="0" max="1000" />
+                                <span asp-validation-for="MaxPoints" class="text-danger small"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group mb-3">
+                        <label asp-for="AssignmentFile" class="form-label fw-semibold">
+                            <i class="bi bi-file-earmark-arrow-up me-1" style="color: #667eea;"></i> Assignment File (PDF, DOC, DOCX, PPT, PPTX, TXT, ZIP)
+                        </label>
+                        <input asp-for="AssignmentFile" class="form-control" type="file" />
+                        <span asp-validation-for="AssignmentFile" class="text-danger small"></span>
+                        <small class="text-muted">Upload assignment materials, instructions, or resources (Max size: 100MB)</small>
+                    </div>
+
+                    <div class="form-group mb-4">
+                        <label asp-for="MaterialUrl" class="form-label fw-semibold">
+                            <i class="bi bi-link-45deg me-1" style="color: #667eea;"></i> Additional Resource URL (Optional)
+                        </label>
+                        <input asp-for="MaterialUrl" class="form-control" placeholder="https://..." />
+                        <span asp-validation-for="MaterialUrl" class="text-danger small"></span>
+                        <small class="text-muted">Link to additional resources, videos, or reference documents</small>
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-lg" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none; border-radius: 10px;">
+                            <i class="bi bi-save me-2"></i>Create Assignment
+                        </button>
+                        <a asp-action="Index" asp-route-courseId="@course?.CourseId" class="btn btn-outline-secondary">
+                            <i class="bi bi-arrow-left me-2"></i>Back to Assignments
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .hover-shadow {
+        transition: all 0.3s ease;
+    }
+
+        .hover-shadow:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1) !important;
+        }
+
+    .form-control {
+        border-radius: 8px;
+        border: 1px solid #e0e0e0;
+        transition: all 0.3s ease;
+        padding: 0.75rem 1rem;
+    }
+
+        .form-control:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+        }
+
+    .form-label {
+        color: #2c3e50;
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+    }
+
+    .btn-outline-secondary:hover {
+        background: #6c757d;
+        border-color: #6c757d;
+        color: white;
+    }
+</style>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

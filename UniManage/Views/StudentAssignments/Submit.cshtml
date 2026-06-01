@@ -1,0 +1,205 @@
+﻿@model UniManage.Models.SubmissionViewModel
+
+@{
+    ViewData["Title"] = "Submit Assignment";
+    var assignment = ViewBag.Assignment as UniManage.Models.Assignment;
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card border-0 shadow-sm hover-card transition" style="border-radius: 20px;">
+            <div class="card-header text-white text-center" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 20px 20px 0 0;">
+                <h3 class="mb-0 fw-bold">
+                    <i class="bi bi-upload me-2"></i>Submit Assignment
+                </h3>
+                <p class="text-white-50 mb-0 mt-2">@assignment?.Course?.CourseCode - @assignment?.Course?.Title</p>
+            </div>
+            <div class="card-body p-4">
+                <!-- Assignment Details Section -->
+                <div class="assignment-details mb-4 p-3 rounded" style="background: #f1f3f9;">
+                    <div class="row">
+                        <div class="col-12">
+                            <h5 class="fw-bold mb-2">@assignment?.Title</h5>
+                            <p class="text-muted small mb-3">@assignment?.Description</p>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="d-flex align-items-center mb-2">
+                                <i class="bi bi-calendar-event me-2" style="color: #667eea;"></i>
+                                <span class="text-muted small">Deadline:</span>
+                                <span class="ms-2 fw-semibold">@assignment?.Deadline.ToString("dd/MM/yyyy HH:mm")</span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="d-flex align-items-center mb-2">
+                                <i class="bi bi-trophy-fill me-2" style="color: #ffc107;"></i>
+                                <span class="text-muted small">Max Points:</span>
+                                <span class="ms-2 fw-semibold">@assignment?.MaxPoints</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    @if (assignment?.FileData != null)
+                    {
+                        <div class="mt-2 pt-2 border-top">
+                            <div class="d-flex align-items-center">
+                                <i class="bi bi-file-earmark-text-fill me-2 text-primary"></i>
+                                <span class="text-muted small">Resources:</span>
+                                <a asp-action="DownloadFile" asp-route-id="@assignment?.AssignmentId" class="ms-2 text-decoration-none">
+                                    <i class="bi bi-download me-1"></i>Download Assignment Materials
+                                </a>
+                            </div>
+                        </div>
+                    }
+                </div>
+
+                <!-- Submission Form -->
+                <form asp-action="Submit" method="post" enctype="multipart/form-data">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" asp-for="AssignmentId" />
+                    <input type="hidden" asp-for="AssignmentTitle" />
+
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+                    <div class="form-group mb-4">
+                        <label asp-for="Comments" class="form-label fw-semibold">
+                            <i class="bi bi-chat-text-fill me-1" style="color: #667eea;"></i> Comments / Notes (Optional)
+                        </label>
+                        <textarea asp-for="Comments" class="form-control" rows="4"
+                                  placeholder="Add any comments or notes about your submission..."></textarea>
+                        <span asp-validation-for="Comments" class="text-danger small"></span>
+                    </div>
+
+                    <div class="form-group mb-4">
+                        <label asp-for="AssignmentFile" class="form-label fw-semibold">
+                            <i class="bi bi-file-earmark-arrow-up-fill me-1" style="color: #667eea;"></i> Upload Your Work
+                        </label>
+                        <div class="upload-area border-2 border-dashed rounded p-4 text-center" style="border-color: #e0e0e0; background: #fafafa;">
+                            <input asp-for="AssignmentFile" class="form-control" type="file" id="fileInput" style="display: none;" />
+                            <i class="bi bi-cloud-upload fs-1 text-muted mb-2 d-block"></i>
+                            <p class="mb-2">Drag and drop your file here, or <a href="#" id="browseBtn" class="text-decoration-none">browse</a></p>
+                            <small class="text-muted">Supported formats: PDF, DOC, DOCX, TXT, ZIP, JPG, PNG (Max: 100MB)</small>
+                            <div id="fileNameDisplay" class="mt-2 small text-success fw-semibold" style="display: none;"></div>
+                        </div>
+                        <span asp-validation-for="AssignmentFile" class="text-danger small d-block mt-2"></span>
+                    </div>
+
+                    <div class="alert alert-info small">
+                        <i class="bi bi-info-circle-fill me-2"></i>
+                        <strong>Submission Guidelines:</strong>
+                        <ul class="mb-0 mt-2">
+                            <li>Ensure your file is in one of the supported formats</li>
+                            <li>Maximum file size is 100MB</li>
+                            <li>Late submissions may be subject to penalties</li>
+                            <li>You can only submit once. Review your work before submitting.</li>
+                        </ul>
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-lg py-3" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none; border-radius: 12px;">
+                            <i class="bi bi-cloud-upload me-2"></i>Submit Assignment
+                        </button>
+                        <a asp-action="Index" class="btn btn-outline-secondary py-2">
+                            <i class="bi bi-arrow-left me-2"></i>Back to Assignments
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // File input browse trigger
+    document.getElementById('browseBtn').addEventListener('click', function(e) {
+        e.preventDefault();
+        document.getElementById('fileInput').click();
+    });
+
+    // Show file name when selected
+    document.getElementById('fileInput').addEventListener('change', function(e) {
+        var fileName = e.target.files[0]?.name;
+        var displayDiv = document.getElementById('fileNameDisplay');
+        if (fileName) {
+            displayDiv.innerHTML = '<i class="bi bi-check-circle-fill me-1"></i> Selected: ' + fileName;
+            displayDiv.style.display = 'block';
+        } else {
+            displayDiv.style.display = 'none';
+        }
+    });
+
+    // Drag and drop functionality
+    var uploadArea = document.querySelector('.upload-area');
+    uploadArea.addEventListener('dragover', function(e) {
+        e.preventDefault();
+        uploadArea.style.borderColor = '#667eea';
+        uploadArea.style.background = '#f0f2ff';
+    });
+    uploadArea.addEventListener('dragleave', function(e) {
+        e.preventDefault();
+        uploadArea.style.borderColor = '#e0e0e0';
+        uploadArea.style.background = '#fafafa';
+    });
+    uploadArea.addEventListener('drop', function(e) {
+        e.preventDefault();
+        uploadArea.style.borderColor = '#e0e0e0';
+        uploadArea.style.background = '#fafafa';
+        var file = e.dataTransfer.files[0];
+        var fileInput = document.getElementById('fileInput');
+        var dt = new DataTransfer();
+        dt.items.add(file);
+        fileInput.files = dt.files;
+        
+        var displayDiv = document.getElementById('fileNameDisplay');
+        if (file) {
+            displayDiv.innerHTML = '<i class="bi bi-check-circle-fill me-1"></i> Selected: ' + file.name;
+            displayDiv.style.display = 'block';
+        }
+    });
+</script>
+
+<style>
+    .hover-card {
+        transition: all 0.3s cubic-bezier(.25,.8,.25,1);
+    }
+    
+        .hover-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1) !important;
+        }
+    
+    .assignment-details {
+        background: #f1f3f9;
+        border-radius: 15px;
+    }
+    
+    .upload-area {
+        transition: all 0.3s ease;
+        cursor: pointer;
+    }
+    
+        .upload-area:hover {
+            border-color: #667eea !important;
+            background: #f0f2ff !important;
+        }
+    
+    .form-control:focus {
+        border-color: #667eea;
+        box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+    }
+    
+    .btn-outline-secondary:hover {
+        background: #6c757d;
+        border-color: #6c757d;
+        color: white;
+    }
+    
+    .border-dashed {
+        border-style: dashed !important;
+    }
+</style>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

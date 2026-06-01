@@ -1,0 +1,168 @@
+﻿@model IEnumerable<UniManage.Models.Enrollment>
+
+@{
+    ViewData["Title"] = "My Courses";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-bold">
+            <i class="bi bi-journal-bookmark-fill me-2" style="color: #667eea;"></i>My Enrolled Courses
+        </h2>
+        <p class="text-muted">View and manage your enrolled courses</p>
+    </div>
+    <a asp-controller="Courses" asp-action="Available" class="btn" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+        <i class="bi bi-plus-circle-fill me-2"></i>Browse More Courses
+    </a>
+</div>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="bi bi-check-circle-fill me-2"></i>@TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        <i class="bi bi-exclamation-triangle-fill me-2"></i>@TempData["ErrorMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info text-center py-5">
+        <i class="bi bi-info-circle-fill fs-1 d-block mb-3" style="color: #667eea;"></i>
+        <h4>You are not enrolled in any courses yet</h4>
+        <p class="mb-0">Browse available courses and enroll to get started!</p>
+        <a asp-controller="Courses" asp-action="Available" class="btn btn-primary mt-3">
+            <i class="bi bi-book-fill me-2"></i>Browse Available Courses
+        </a>
+    </div>
+}
+else
+{
+    <div class="row g-4">
+        @foreach (var enrollment in Model)
+        {
+            var course = enrollment.Course;
+            <div class="col-md-6 col-lg-4">
+                <div class="card h-100 border-0 shadow-sm hover-card transition">
+                    <div class="card-header bg-transparent border-0 pt-3 pb-0">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <span class="badge" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                                @course?.CourseCode
+                            </span>
+                            <span class="badge bg-light text-dark">
+                                <i class="bi bi-star-fill me-1" style="color: #ffc107;"></i> @course?.Credits credits
+                            </span>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <h5 class="card-title fw-bold mb-2">@course?.Title</h5>
+                        <p class="card-text text-muted small mb-3">
+                            @(course?.Description?.Length > 100 ? course.Description.Substring(0, 100) + "..." : course?.Description ?? "No description available")
+                        </p>
+                        
+                        <div class="course-info mb-3">
+                            <div class="d-flex align-items-center mb-2">
+                                <i class="bi bi-person-badge me-2" style="color: #667eea;"></i>
+                                <small class="text-muted">Lecturer: @(course?.Lecturer?.FullName ?? "Not Assigned")</small>
+                            </div>
+                            <div class="d-flex align-items-center">
+                                <i class="bi bi-calendar-check-fill me-2" style="color: #667eea;"></i>
+                                <small class="text-muted">Enrolled: @enrollment.EnrollmentDate.ToShortDateString()</small>
+                            </div>
+                            @if (course?.Prerequisite != null)
+                            {
+                                <div class="mt-2 pt-2 border-top">
+                                    <div class="d-flex align-items-center">
+                                        <i class="bi bi-bookmark-check-fill me-2" style="color: #ffc107;"></i>
+                                        <small class="text-muted">Prerequisite: @course.Prerequisite.Title</small>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                    <div class="card-footer bg-transparent border-0 pb-3">
+                        <div class="d-flex flex-wrap gap-2">
+                            <a asp-controller="Courses" asp-action="Details" asp-route-id="@course?.CourseId"
+                                   class="btn btn-outline-info flex-grow-1">
+                                <i class="bi bi-eye me-1"></i>Details
+                            </a>
+                            <a asp-controller="StudentAssignments" asp-action="Index"
+                                   class="btn flex-grow-1" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+                                <i class="bi bi-file-text-fill me-1"></i>Assignments
+                            </a>
+                            <form asp-action="Drop" method="post" class="flex-grow-1">
+                                <input type="hidden" name="enrollmentId" value="@enrollment.EnrollmentId" />
+                                <button type="submit" class="btn btn-outline-danger w-100" onclick="return confirm('Are you sure you want to drop this course?');">
+                                    <i class="bi bi-trash-fill me-1"></i>Drop
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+
+<style>
+    .hover-card {
+        transition: all 0.3s ease;
+        border-radius: 15px;
+        overflow: hidden;
+    }
+    
+        .hover-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 15px 35px rgba(102, 126, 234, 0.15) !important;
+        }
+    
+    .transition {
+        transition: all 0.3s ease;
+    }
+    
+    .course-info {
+        background: #f8f9fa;
+        padding: 0.75rem;
+        border-radius: 10px;
+    }
+    
+    .badge.bg-light {
+        background: #f0f0f0 !important;
+    }
+    
+    .btn-outline-danger:hover {
+        background: #dc3545;
+        border-color: #dc3545;
+        color: white;
+    }
+    
+    .btn-outline-info {
+        border-color: #17a2b8;
+        color: #17a2b8;
+    }
+    
+        .btn-outline-info:hover {
+            background: #17a2b8;
+            border-color: transparent;
+            color: white;
+        }
+    
+    .flex-grow-1 {
+        flex-grow: 1;
+    }
+    
+    .gap-2 {
+        gap: 0.5rem;
+    }
+    
+    .flex-wrap {
+        flex-wrap: wrap;
+    }
+</style>

@@ -1,0 +1,160 @@
+﻿@model UniManage.Models.Course
+
+@{
+    ViewData["Title"] = "Create Course";
+    var lecturers = ViewBag.Lecturers as IEnumerable<UniManage.Models.ApplicationUser>;
+    var courses = ViewBag.Courses as IEnumerable<UniManage.Models.Course>;
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card border-0 shadow-sm hover-shadow transition" style="border-radius: 15px;">
+            <div class="card-header text-white text-center" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 15px 15px 0 0;">
+                <h3 class="mb-0 fw-bold">
+                    <i class="bi bi-plus-circle-fill me-2"></i>Create New Course
+                </h3>
+                <p class="text-white-50 mb-0 mt-2 small">Add a new course to the system</p>
+            </div>
+            <div class="card-body p-4">
+                <form asp-action="Create" method="post">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label asp-for="CourseCode" class="form-label fw-semibold">
+                                    <i class="bi bi-hash me-1" style="color: #667eea;"></i> Course Code
+                                </label>
+                                <input asp-for="CourseCode" class="form-control" placeholder="e.g., CS101" />
+                                <span asp-validation-for="CourseCode" class="text-danger small"></span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label asp-for="Title" class="form-label fw-semibold">
+                                    <i class="bi bi-book-fill me-1" style="color: #667eea;"></i> Course Title
+                                </label>
+                                <input asp-for="Title" class="form-control" placeholder="Enter course title" />
+                                <span asp-validation-for="Title" class="text-danger small"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group mb-3">
+                        <label asp-for="Description" class="form-label fw-semibold">
+                            <i class="bi bi-file-text-fill me-1" style="color: #667eea;"></i> Description
+                        </label>
+                        <textarea asp-for="Description" class="form-control" rows="3" placeholder="Enter course description"></textarea>
+                        <span asp-validation-for="Description" class="text-danger small"></span>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="form-group mb-3">
+                                <label asp-for="Credits" class="form-label fw-semibold">
+                                    <i class="bi bi-star-fill me-1" style="color: #667eea;"></i> Credits
+                                </label>
+                                <input asp-for="Credits" class="form-control" type="number" />
+                                <span asp-validation-for="Credits" class="text-danger small"></span>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group mb-3">
+                                <label asp-for="Capacity" class="form-label fw-semibold">
+                                    <i class="bi bi-people-fill me-1" style="color: #667eea;"></i> Capacity
+                                </label>
+                                <input asp-for="Capacity" class="form-control" type="number" min="1" />
+                                <span asp-validation-for="Capacity" class="text-danger small"></span>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group mb-3">
+                                <label asp-for="LecturerId" class="form-label fw-semibold">
+                                    <i class="bi bi-person-badge-fill me-1" style="color: #667eea;"></i> Lecturer
+                                </label>
+                                <select asp-for="LecturerId" class="form-control">
+                                    <option value="">Select Lecturer</option>
+                                    @if (lecturers != null)
+                                    {
+                                        foreach (var lecturer in lecturers)
+                                        {
+                                            <option value="@lecturer.Id">@lecturer.FullName</option>
+                                        }
+                                    }
+                                </select>
+                                <span asp-validation-for="LecturerId" class="text-danger small"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group mb-4">
+                        <label asp-for="PrerequisiteId" class="form-label fw-semibold">
+                            <i class="bi bi-link-45deg me-1" style="color: #667eea;"></i> Prerequisite Course
+                        </label>
+                        <select asp-for="PrerequisiteId" class="form-control">
+                            <option value="">None</option>
+                            @if (courses != null)
+                            {
+                                foreach (var course in courses)
+                                {
+                                    <option value="@course.CourseId">@course.CourseCode - @course.Title</option>
+                                }
+                            }
+                        </select>
+                        <span asp-validation-for="PrerequisiteId" class="text-danger small"></span>
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-lg" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none; border-radius: 10px;">
+                            <i class="bi bi-save me-2"></i>Create Course
+                        </button>
+                        <a asp-action="Index" class="btn btn-outline-secondary">
+                            <i class="bi bi-arrow-left me-2"></i>Back to List
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .hover-shadow {
+        transition: all 0.3s ease;
+    }
+    
+        .hover-shadow:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1) !important;
+        }
+    
+    .form-control {
+        border-radius: 8px;
+        border: 1px solid #e0e0e0;
+        transition: all 0.3s ease;
+        padding: 0.75rem 1rem;
+    }
+    
+        .form-control:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+        }
+    
+    .form-label {
+        color: #2c3e50;
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+    }
+    
+    .btn-outline-secondary:hover {
+        background: #6c757d;
+        border-color: #6c757d;
+        color: white;
+    }
+</style>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

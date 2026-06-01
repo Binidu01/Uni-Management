@@ -1,0 +1,125 @@
+﻿@model IEnumerable<UniManage.Models.Submission>
+
+@{
+    ViewData["Title"] = "Submissions";
+    var assignment = ViewBag.Assignment as UniManage.Models.Assignment;
+}
+
+<div class="mb-4">
+    <div class="d-flex justify-content-between align-items-center">
+        <div>
+            <h2 class="fw-bold">
+                <i class="bi bi-file-text-fill me-2" style="color: #667eea;"></i>Submissions
+            </h2>
+            <p class="text-muted">@assignment?.Course?.CourseCode - @assignment?.Title</p>
+        </div>
+        <a asp-action="Index" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-2"></i>Back to Dashboard
+        </a>
+    </div>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info text-center py-5 shadow-sm border-0" style="border-radius: 20px;">
+        <i class="bi bi-info-circle-fill fs-1 d-block mb-3" style="color: #667eea;"></i>
+        <h4>No submissions yet</h4>
+        <p class="mb-0 text-muted">Students haven't submitted any work for this assignment.</p>
+    </div>
+}
+else
+{
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+                        <tr>
+                            <th class="ps-3">Student</th>
+                            <th>Submitted Date</th>
+                            <th>Status</th>
+                            <th>Grade</th>
+                            <th class="text-center">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var submission in Model)
+                        {
+                            var isGraded = submission.IsGraded;
+                            var isLate = submission.IsLate;
+
+                            <tr>
+                                <td class="ps-3">
+                                    <div>
+                                        <strong>@submission.Student?.FullName</strong>
+                                        <br>
+                                        <small class="text-muted">@submission.Student?.Email</small>
+                                    </div>
+                                </td>
+                                <td>
+                                    @submission.SubmissionDate.ToString("dd/MM/yyyy HH:mm")
+                                    @if (isLate)
+                                    {
+                                        <span class="badge bg-danger ms-2">Late</span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (isGraded)
+                                    {
+                                        <span class="badge bg-success">Graded</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-warning text-dark">Pending</span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (isGraded)
+                                    {
+                                        <strong>@submission.PointsEarned / @assignment?.MaxPoints</strong>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">Not graded</span>
+                                    }
+                                </td>
+                                <td class="text-center">
+                                    <a asp-action="Grade" asp-route-submissionId="@submission.SubmissionId"
+                                           class="btn btn-sm btn-primary">
+                                        <i class="bi bi-pencil me-1"></i>Grade
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+}
+
+<style>
+    .table th {
+        font-weight: 600;
+        padding: 1rem;
+    }
+    
+    .table td {
+        padding: 1rem;
+        vertical-align: middle;
+    }
+    
+    .table tbody tr:hover {
+        background: #f8f9fa;
+    }
+    
+    .btn-primary {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border: none;
+    }
+    
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #5a67d8 0%, #6a3d8a 100%);
+            transform: translateY(-2px);
+        }
+</style>

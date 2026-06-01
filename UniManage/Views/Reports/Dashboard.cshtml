@@ -1,0 +1,199 @@
+﻿@model UniManage.Models.DashboardStats
+
+@{
+    ViewData["Title"] = "Reports Dashboard";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-bold">
+            <i class="bi bi-graph-up me-2" style="color: #667eea;"></i>Analytics Dashboard
+        </h2>
+        <p class="text-muted">Overview of system performance and statistics</p>
+    </div>
+    <a href="javascript:window.print()" class="btn btn-danger">
+        <i class="bi bi-printer-fill me-2"></i>Print / Save as PDF
+    </a>
+</div>
+
+<!-- Stats Cards -->
+<div class="row g-4 mb-5">
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm hover-card">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-muted mb-1">Total Students</h6>
+                        <h2 class="fw-bold mb-0">@Model.TotalStudents</h2>
+                    </div>
+                    <i class="bi bi-people-fill fs-1 text-primary"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm hover-card">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-muted mb-1">Total Lecturers</h6>
+                        <h2 class="fw-bold mb-0">@Model.TotalLecturers</h2>
+                    </div>
+                    <i class="bi bi-person-badge-fill fs-1 text-success"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm hover-card">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-muted mb-1">Total Courses</h6>
+                        <h2 class="fw-bold mb-0">@Model.TotalCourses</h2>
+                    </div>
+                    <i class="bi bi-book-fill fs-1 text-info"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm hover-card">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-muted mb-1">Submission Rate</h6>
+                        <h2 class="fw-bold mb-0">@Model.SubmissionRate.ToString("F1")%</h2>
+                    </div>
+                    <i class="bi bi-file-text-fill fs-1 text-warning"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Enrollment Trends -->
+    <div class="col-md-6">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-transparent border-0 pt-3">
+                <h5 class="fw-bold mb-0">
+                    <i class="bi bi-calendar-chart me-2" style="color: #667eea;"></i>Enrollment Trends
+                </h5>
+            </div>
+            <div class="card-body">
+                <canvas id="enrollmentChart" height="250"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Top Performing Students -->
+    <div class="col-md-6">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-transparent border-0 pt-3">
+                <h5 class="fw-bold mb-0">
+                    <i class="bi bi-trophy-fill me-2" style="color: #ffc107;"></i>Top Performing Students
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Student</th>
+                                <th>Average Grade</th>
+                                <th>Submissions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var student in Model.TopStudents)
+                            {
+                                <tr>
+                                    <td>@student.StudentName</td>
+                                    <td>
+                                        <span class="badge bg-success">@student.AverageGrade.ToString("F1")%</span>
+                                    </td>
+                                    <td>@student.SubmissionsCount</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Reports -->
+    <div class="col-12">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-transparent border-0 pt-3">
+                <h5 class="fw-bold mb-0">
+                    <i class="bi bi-file-earmark-spreadsheet me-2" style="color: #667eea;"></i>Generate Reports
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <a asp-action="CoursePopularity" class="btn btn-outline-primary w-100 py-3">
+                            <i class="bi bi-bar-chart-fill me-2"></i>Course Popularity
+                        </a>
+                    </div>
+                    <div class="col-md-4">
+                        <a asp-action="StudentPerformance" class="btn btn-outline-success w-100 py-3">
+                            <i class="bi bi-person-chart me-2"></i>Student Performance
+                        </a>
+                    </div>
+                    <div class="col-md-4">
+                        <a asp-action="LecturerWorkload" class="btn btn-outline-warning w-100 py-3">
+                            <i class="bi bi-person-workspace me-2"></i>Lecturer Workload
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        const ctx = document.getElementById('enrollmentChart').getContext('2d');
+        const enrollmentData = @Html.Raw(Json.Serialize(Model.EnrollmentTrends));
+        
+        if (enrollmentData && enrollmentData.length > 0) {
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: enrollmentData.map(d => d.month),
+                    datasets: [{
+                        label: 'New Enrollments',
+                        data: enrollmentData.map(d => d.enrollments),
+                        borderColor: '#667eea',
+                        backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                        }
+                    }
+                }
+            });
+        }
+    </script>
+}
+
+<style>
+    .hover-card {
+        transition: all 0.3s ease;
+    }
+    .hover-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1) !important;
+    }
+</style>

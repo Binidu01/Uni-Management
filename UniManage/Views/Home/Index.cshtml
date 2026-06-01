@@ -1,0 +1,450 @@
+﻿@{
+    ViewData["Title"] = "Home";
+}
+
+@if (!User.Identity?.IsAuthenticated == true)
+{
+    <!-- Public Landing Page -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <div class="card-premium p-5" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 20px; color: white;">
+                <div class="row align-items-center">
+                    <div class="col-lg-8">
+                        <h1 class="display-5 fw-semibold mb-3" style="letter-spacing: -0.02em;">
+                            University <span style="color: #ffd700;">Management</span> System
+                        </h1>
+                        <p class="lead mb-4" style="max-width: 600px; opacity: 0.9;">
+                            A comprehensive, free platform for course management, enrollment, and academic collaboration.
+                        </p>
+                        <div class="d-flex gap-3">
+                            <a asp-controller="Account" asp-action="Register" class="btn btn-light btn-lg px-4">
+                                <i class="bi bi-person-plus me-2"></i>Sign Up
+                            </a>
+                            <a asp-controller="Account" asp-action="Login" class="btn btn-outline-light btn-lg px-4">
+                                <i class="bi bi-box-arrow-in-right me-2"></i>Sign In
+                            </a>
+                        </div>
+                    </div>
+                    <div class="col-lg-4 text-center mt-4 mt-lg-0">
+                        <div class="p-4 rounded-4" style="background: rgba(255,255,255,0.2); backdrop-filter: blur(10px);">
+                            <i class="bi bi-mortarboard-fill" style="font-size: 5rem; opacity: 0.9;"></i>
+                            <h5 class="mt-3 fw-semibold">Free for Everyone</h5>
+                            <p class="small" style="opacity: 0.8;">Open source and community-driven</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stats Section -->
+    <div class="row g-4 mb-5">
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm text-center p-4" style="border-radius: 15px;">
+                <i class="bi bi-people-fill fs-1" style="color: #667eea;"></i>
+                <h3 class="fw-bold mt-2 mb-0" style="color: #2c3e50;">@ViewBag.TotalStudents</h3>
+                <p class="text-muted mb-0">Students</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm text-center p-4" style="border-radius: 15px;">
+                <i class="bi bi-person-badge-fill fs-1" style="color: #28a745;"></i>
+                <h3 class="fw-bold mt-2 mb-0" style="color: #2c3e50;">@ViewBag.TotalLecturers</h3>
+                <p class="text-muted mb-0">Lecturers</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm text-center p-4" style="border-radius: 15px;">
+                <i class="bi bi-book-fill fs-1" style="color: #17a2b8;"></i>
+                <h3 class="fw-bold mt-2 mb-0" style="color: #2c3e50;">@ViewBag.TotalCourses</h3>
+                <p class="text-muted mb-0">Courses</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm text-center p-4" style="border-radius: 15px;">
+                <i class="bi bi-journal-bookmark-fill fs-1" style="color: #ffc107;"></i>
+                <h3 class="fw-bold mt-2 mb-0" style="color: #2c3e50;">@ViewBag.TotalEnrollments</h3>
+                <p class="text-muted mb-0">Enrollments</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Features Section -->
+    <div class="row g-4 mb-5">
+        <div class="col-md-4">
+            <div class="card h-100 border-0 shadow-sm hover-shadow transition p-4" style="border-radius: 15px;">
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    <div class="p-2 rounded-2" style="background: rgba(102,126,234,0.1);">
+                        <i class="bi bi-people fs-3" style="color: #667eea;"></i>
+                    </div>
+                    <h5 class="fw-semibold mb-0">Role-Based Access</h5>
+                </div>
+                <p class="text-muted mb-0">Tailored dashboards for students, lecturers, and administrators.</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100 border-0 shadow-sm hover-shadow transition p-4" style="border-radius: 15px;">
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    <div class="p-2 rounded-2" style="background: rgba(40,167,69,0.1);">
+                        <i class="bi bi-journal-bookmark-fill fs-3" style="color: #28a745;"></i>
+                    </div>
+                    <h5 class="fw-semibold mb-0">Course Management</h5>
+                </div>
+                <p class="text-muted mb-0">Create, update, and manage courses with prerequisites and capacity limits.</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100 border-0 shadow-sm hover-shadow transition p-4" style="border-radius: 15px;">
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    <div class="p-2 rounded-2" style="background: rgba(23,162,184,0.1);">
+                        <i class="bi bi-pencil-square fs-3" style="color: #17a2b8;"></i>
+                    </div>
+                    <h5 class="fw-semibold mb-0">Assignment & Grading</h5>
+                </div>
+                <p class="text-muted mb-0">Submit assignments, track grades, and receive feedback from lecturers.</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100 border-0 shadow-sm hover-shadow transition p-4" style="border-radius: 15px;">
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    <div class="p-2 rounded-2" style="background: rgba(255,193,7,0.1);">
+                        <i class="bi bi-chat-dots fs-3" style="color: #ffc107;"></i>
+                    </div>
+                    <h5 class="fw-semibold mb-0">Messaging System</h5>
+                </div>
+                <p class="text-muted mb-0">Seamless communication between students and lecturers.</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100 border-0 shadow-sm hover-shadow transition p-4" style="border-radius: 15px;">
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    <div class="p-2 rounded-2" style="background: rgba(23,162,184,0.1);">
+                        <i class="bi bi-bar-chart-line fs-3" style="color: #17a2b8;"></i>
+                    </div>
+                    <h5 class="fw-semibold mb-0">Analytics & Reports</h5>
+                </div>
+                <p class="text-muted mb-0">Generate detailed reports on course popularity and student performance.</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100 border-0 shadow-sm hover-shadow transition p-4" style="border-radius: 15px;">
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    <div class="p-2 rounded-2" style="background: rgba(102,126,234,0.1);">
+                        <i class="bi bi-shield-check fs-3" style="color: #667eea;"></i>
+                    </div>
+                    <h5 class="fw-semibold mb-0">Secure Platform</h5>
+                </div>
+                <p class="text-muted mb-0">Enterprise-grade security with authentication and data protection.</p>
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    <!-- Authenticated Dashboard -->
+    <div class="d-flex align-items-center justify-content-between mb-4">
+        <div>
+            <h1 class="h2 fw-semibold mb-1" style="letter-spacing: -0.02em;">
+                Welcome back,
+                <span style="color: #667eea;">@(User.Identity?.Name?.Split('@')[0] ?? "User")</span>
+            </h1>
+            <p class="text-muted mb-0">
+                <i class="bi bi-calendar3 me-1" style="color: #667eea;"></i>
+                Spring Semester 2026
+            </p>
+        </div>
+    </div>
+
+    <!-- Quick Stats Row -->
+    <div class="row g-4 mb-4">
+        @if (User.IsInRole("Student"))
+        {
+            <div class="col-md-4">
+                <div class="card border-0 shadow-sm h-100 p-4" style="border-left: 3px solid #667eea; border-radius: 15px;">
+                    <div class="d-flex align-items-center gap-3 mb-3">
+                        <div class="p-2 rounded-2" style="background: rgba(102,126,234,0.1);">
+                            <i class="bi bi-journal-bookmark-fill fs-4" style="color: #667eea;"></i>
+                        </div>
+                        <div>
+                            <h6 class="mb-0 fw-semibold">Enrolled Courses</h6>
+                            <small class="text-muted">Current semester</small>
+                        </div>
+                    </div>
+                    <h3 class="fw-bold mb-0" style="color: #667eea;">@ViewBag.EnrolledCoursesCount</h3>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card border-0 shadow-sm h-100 p-4" style="border-left: 3px solid #ffc107; border-radius: 15px;">
+                    <div class="d-flex align-items-center gap-3 mb-3">
+                        <div class="p-2 rounded-2" style="background: rgba(255,193,7,0.1);">
+                            <i class="bi bi-pencil-square fs-4" style="color: #ffc107;"></i>
+                        </div>
+                        <div>
+                            <h6 class="mb-0 fw-semibold">Pending Assignments</h6>
+                            <small class="text-muted">Due this week</small>
+                        </div>
+                    </div>
+                    <h3 class="fw-bold mb-0" style="color: #ffc107;">@ViewBag.PendingAssignments</h3>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card border-0 shadow-sm h-100 p-4" style="border-left: 3px solid #28a745; border-radius: 15px;">
+                    <div class="d-flex align-items-center gap-3 mb-3">
+                        <div class="p-2 rounded-2" style="background: rgba(40,167,69,0.1);">
+                            <i class="bi bi-trophy fs-4" style="color: #28a745;"></i>
+                        </div>
+                        <div>
+                            <h6 class="mb-0 fw-semibold">Current GPA</h6>
+                            <small class="text-muted">Cumulative</small>
+                        </div>
+                    </div>
+                    <h3 class="fw-bold mb-0" style="color: #28a745;">@ViewBag.GPA</h3>
+                </div>
+            </div>
+        }
+        
+        @if (User.IsInRole("Lecturer"))
+        {
+            <div class="col-md-4">
+                <div class="card border-0 shadow-sm h-100 p-4" style="border-left: 3px solid #667eea; border-radius: 15px;">
+                    <div class="d-flex align-items-center gap-3 mb-3">
+                        <div class="p-2 rounded-2" style="background: rgba(102,126,234,0.1);">
+                            <i class="bi bi-easel fs-4" style="color: #667eea;"></i>
+                        </div>
+                        <div>
+                            <h6 class="mb-0 fw-semibold">Active Courses</h6>
+                            <small class="text-muted">Current semester</small>
+                        </div>
+                    </div>
+                    <h3 class="fw-bold mb-0" style="color: #667eea;">@ViewBag.TeachingCoursesCount</h3>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card border-0 shadow-sm h-100 p-4" style="border-left: 3px solid #fd7e14; border-radius: 15px;">
+                    <div class="d-flex align-items-center gap-3 mb-3">
+                        <div class="p-2 rounded-2" style="background: rgba(253,126,20,0.1);">
+                            <i class="bi bi-file-text fs-4" style="color: #fd7e14;"></i>
+                        </div>
+                        <div>
+                            <h6 class="mb-0 fw-semibold">To Grade</h6>
+                            <small class="text-muted">Pending submissions</small>
+                        </div>
+                    </div>
+                    <h3 class="fw-bold mb-0" style="color: #fd7e14;">@ViewBag.PendingGrading</h3>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card border-0 shadow-sm h-100 p-4" style="border-left: 3px solid #17a2b8; border-radius: 15px;">
+                    <div class="d-flex align-items-center gap-3 mb-3">
+                        <div class="p-2 rounded-2" style="background: rgba(23,162,184,0.1);">
+                            <i class="bi bi-chat-dots fs-4" style="color: #17a2b8;"></i>
+                        </div>
+                        <div>
+                            <h6 class="mb-0 fw-semibold">Messages</h6>
+                            <small class="text-muted">Unread</small>
+                        </div>
+                    </div>
+                    <h3 class="fw-bold mb-0" style="color: #17a2b8;">@ViewBag.UnreadMessages</h3>
+                </div>
+            </div>
+        }
+        
+        @if (User.IsInRole("Admin"))
+        {
+            <div class="col-md-3">
+                <div class="card border-0 shadow-sm h-100 p-4" style="border-left: 3px solid #667eea; border-radius: 15px;">
+                    <div class="d-flex align-items-center gap-3 mb-3">
+                        <div class="p-2 rounded-2" style="background: rgba(102,126,234,0.1);">
+                            <i class="bi bi-people fs-4" style="color: #667eea;"></i>
+                        </div>
+                        <div>
+                            <h6 class="mb-0 fw-semibold">Total Users</h6>
+                            <small class="text-muted">Active accounts</small>
+                        </div>
+                    </div>
+                    <h3 class="fw-bold mb-0" style="color: #667eea;">@ViewBag.TotalUsers</h3>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card border-0 shadow-sm h-100 p-4" style="border-left: 3px solid #28a745; border-radius: 15px;">
+                    <div class="d-flex align-items-center gap-3 mb-3">
+                        <div class="p-2 rounded-2" style="background: rgba(40,167,69,0.1);">
+                            <i class="bi bi-journal-bookmark-fill fs-4" style="color: #28a745;"></i>
+                        </div>
+                        <div>
+                            <h6 class="mb-0 fw-semibold">Active Courses</h6>
+                            <small class="text-muted">This semester</small>
+                        </div>
+                    </div>
+                    <h3 class="fw-bold mb-0" style="color: #28a745;">@ViewBag.ActiveCourses</h3>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card border-0 shadow-sm h-100 p-4" style="border-left: 3px solid #fd7e14; border-radius: 15px;">
+                    <div class="d-flex align-items-center gap-3 mb-3">
+                        <div class="p-2 rounded-2" style="background: rgba(253,126,20,0.1);">
+                            <i class="bi bi-shield-exclamation fs-4" style="color: #fd7e14;"></i>
+                        </div>
+                        <div>
+                            <h6 class="mb-0 fw-semibold">Pending Approvals</h6>
+                            <small class="text-muted">Course requests</small>
+                        </div>
+                    </div>
+                    <h3 class="fw-bold mb-0" style="color: #fd7e14;">@ViewBag.PendingApprovals</h3>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card border-0 shadow-sm h-100 p-4" style="border-left: 3px solid #17a2b8; border-radius: 15px;">
+                    <div class="d-flex align-items-center gap-3 mb-3">
+                        <div class="p-2 rounded-2" style="background: rgba(23,162,184,0.1);">
+                            <i class="bi bi-graph-up fs-4" style="color: #17a2b8;"></i>
+                        </div>
+                        <div>
+                            <h6 class="mb-0 fw-semibold">Platform Health</h6>
+                            <small class="text-muted">System metrics</small>
+                        </div>
+                    </div>
+                    <h3 class="fw-bold mb-0" style="color: #17a2b8;">@ViewBag.PlatformHealth%</h3>
+                </div>
+            </div>
+        }
+    </div>
+    
+    <!-- Action Cards Grid -->
+    <div class="row g-4">
+        @if (User.IsInRole("Student"))
+        {
+            <div class="col-md-6">
+                <div class="card h-100 border-0 shadow-sm p-4" style="border-radius: 15px;">
+                    <div class="d-flex align-items-start gap-3">
+                        <div class="p-3 rounded-3" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                            <i class="bi bi-compass fs-3 text-white"></i>
+                        </div>
+                        <div class="flex-grow-1">
+                            <h5 class="fw-semibold mb-2">Browse Course Catalog</h5>
+                            <p class="text-muted mb-3">Discover new courses across all departments. Filter by subject, level, or instructor.</p>
+                            <a asp-controller="Courses" asp-action="Available" class="btn" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+                                Explore Catalog <i class="bi bi-arrow-right ms-1"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card h-100 border-0 shadow-sm p-4" style="border-radius: 15px;">
+                    <div class="d-flex align-items-start gap-3">
+                        <div class="p-3 rounded-3" style="background: linear-gradient(135deg, #28a745 0%, #20c997 100%);">
+                            <i class="bi bi-calendar-check fs-3 text-white"></i>
+                        </div>
+                        <div class="flex-grow-1">
+                            <h5 class="fw-semibold mb-2">My Current Courses</h5>
+                            <p class="text-muted mb-3">Access your enrolled courses, view assignments, and track your progress.</p>
+                            <a asp-controller="Enrollments" asp-action="MyCourses" class="btn btn-outline-primary">
+                                View Schedule <i class="bi bi-arrow-right ms-1"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+        
+        @if (User.IsInRole("Lecturer"))
+        {
+            <div class="col-md-6">
+                <div class="card h-100 border-0 shadow-sm p-4" style="border-radius: 15px;">
+                    <div class="d-flex align-items-start gap-3">
+                        <div class="p-3 rounded-3" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                            <i class="bi bi-easel fs-3 text-white"></i>
+                        </div>
+                        <div class="flex-grow-1">
+                            <h5 class="fw-semibold mb-2">Manage Courses</h5>
+                            <p class="text-muted mb-3">View your teaching schedule, manage course materials, and communicate with students.</p>
+                            <a asp-controller="Courses" asp-action="MyCoursesLecturer" class="btn" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+                                View Courses <i class="bi bi-arrow-right ms-1"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card h-100 border-0 shadow-sm p-4" style="border-radius: 15px;">
+                    <div class="d-flex align-items-start gap-3">
+                        <div class="p-3 rounded-3" style="background: linear-gradient(135deg, #fd7e14 0%, #dc3545 100%);">
+                            <i class="bi bi-pencil-square fs-3 text-white"></i>
+                        </div>
+                        <div class="flex-grow-1">
+                            <h5 class="fw-semibold mb-2">Grade Submissions</h5>
+                            <p class="text-muted mb-3">Review and grade student assignments. Provide feedback and track submission status.</p>
+                            <a asp-controller="LecturerGrading" asp-action="Index" class="btn btn-outline-primary">
+                                Open Gradebook <i class="bi bi-arrow-right ms-1"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+        
+        @if (User.IsInRole("Admin"))
+        {
+            <div class="col-md-4">
+                <div class="card h-100 border-0 shadow-sm p-4" style="border-radius: 15px;">
+                    <div class="d-flex align-items-start gap-3">
+                        <div class="p-3 rounded-3" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                            <i class="bi bi-people fs-3 text-white"></i>
+                        </div>
+                        <div class="flex-grow-1">
+                            <h5 class="fw-semibold mb-2">User Management</h5>
+                            <p class="text-muted mb-3">Manage student, faculty, and staff accounts. Handle permissions and roles.</p>
+                            <a asp-controller="Users" asp-action="Index" class="btn" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+                                Manage Users <i class="bi bi-arrow-right ms-1"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100 border-0 shadow-sm p-4" style="border-radius: 15px;">
+                    <div class="d-flex align-items-start gap-3">
+                        <div class="p-3 rounded-3" style="background: linear-gradient(135deg, #28a745 0%, #20c997 100%);">
+                            <i class="bi bi-grid fs-3 text-white"></i>
+                        </div>
+                        <div class="flex-grow-1">
+                            <h5 class="fw-semibold mb-2">Course Administration</h5>
+                            <p class="text-muted mb-3">Create and manage courses, set prerequisites, and assign instructors.</p>
+                            <a asp-controller="Courses" asp-action="Index" class="btn btn-outline-primary">
+                                Manage Courses <i class="bi bi-arrow-right ms-1"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100 border-0 shadow-sm p-4" style="border-radius: 15px;">
+                    <div class="d-flex align-items-start gap-3">
+                        <div class="p-3 rounded-3" style="background: linear-gradient(135deg, #17a2b8 0%, #0dcaf0 100%);">
+                            <i class="bi bi-bar-chart-line fs-3 text-white"></i>
+                        </div>
+                        <div class="flex-grow-1">
+                            <h5 class="fw-semibold mb-2">Analytics Dashboard</h5>
+                            <p class="text-muted mb-3">View enrollment metrics, system usage, and generate comprehensive reports.</p>
+                            <a asp-controller="Reports" asp-action="Dashboard" class="btn btn-outline-primary">
+                                View Reports <i class="bi bi-arrow-right ms-1"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+
+<style>
+    .hover-shadow {
+        transition: all 0.3s ease;
+    }
+    
+        .hover-shadow:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1) !important;
+        }
+</style>
