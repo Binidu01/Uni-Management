@@ -1,0 +1,9 @@
+bin/
+obj/
+.vs/
+
+*.user
+*.suo
+
+serviceDependencies.local.json
+serviceDependencies.local.json.user
